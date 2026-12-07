@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1420">
+  <title>Kepler Transit Explorer</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/validation.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <span class="brand"><span class="orbit" aria-hidden="true"></span>Kepler Transit Explorer</span>
+      <span class="connection" id="connection" data-state="pending" role="status">Проверка сервера</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <h1>Анализ кривых блеска</h1>
+      <p>Просмотрите кривую блеска звезды, полученную от телескопа Kepler и сравните, как её оценивают разные модели</p>
+    </div>
+
+    <div id="dashboard-tabs" class="dashboard-tabs" role="tablist" aria-label="Разделы приложения">
+      <button type="button" id="curve-tab" role="tab" aria-selected="true" aria-controls="curve-view">Анализ кривой</button>
+      <button type="button" id="validation-tab" role="tab" aria-selected="false" aria-controls="validation-view" tabindex="-1">Качество на валидации</button>
+    </div>
+
+    <section id="curve-view" role="tabpanel" aria-labelledby="curve-tab">
+      <div class="workspace">
+        <section class="panel source" aria-labelledby="source-title">
+          <h2 id="source-title">Источник данных</h2>
+          <fieldset class="source-modes" aria-label="Источник кривой">
+            <label><input type="radio" name="source" value="example" checked><span>Готовый пример</span></label>
+            <label><input type="radio" name="source" value="upload"><span>Загрузить CSV</span></label>
+          </fieldset>
+          <div id="examples">
+            <label class="field-label" for="example">Кривая из обучающей выборки</label>
+            <div class="select-wrap">
+              <select id="example">
+                <option value="candidate">Пример A</option>
+                <option value="comparison">Пример B</option>
+                <option value="candidate-2">Пример C</option>
+                <option value="comparison-2">Пример D</option>
+                <option value="candidate-3">Пример E</option>
+                <option value="comparison-3">Пример F</option>
+              </select>
+            </div>
+          </div>
+          <div id="upload" hidden>
+            <label class="field-label" for="file">Файл кривой блеска</label>
+            <input type="file" id="file" accept=".csv,text/csv" aria-describedby="file-help">
+            <p class="file-help" id="file-help">3197 чисел в одной строке или столбце. Кодировка UTF-8, десятичная точка.</p>
+          </div>
+          <p id="source-error" class="message error" role="alert" hidden></p>
+        </section>
+
+        <section class="panel chart-panel" aria-labelledby="chart-title">
+          <div class="chart-header">
+            <div>
+              <h2 id="chart-title">Кривая блеска</h2>
+              <p id="chart-source">Фотометрический поток</p>
+            </div>
+            <button type="button" class="secondary" id="download" disabled>Скачать CSV</button>
+          </div>
+          <div class="plot" id="plot">
+            <canvas id="chart" role="img" aria-label="График фотометрического потока по номеру измерения"></canvas>
+            <p id="plot-empty">Загружаем пример…</p>
+            <span id="tooltip" aria-hidden="true" hidden></span>
+          </div>
+          <div class="chart-footer">
+            <span id="measurement-count" hidden>3197 измерений</span>
+          </div>
+        </section>
+
+        <section class="panel forecast" aria-labelledby="forecast-title">
+          <div class="forecast-heading">
+            <h2 id="forecast-title">Основной прогноз</h2>
+            <div id="forecast-options" class="forecast-options" hidden>
+              <label class="field-label" for="classification-threshold">Порог</label>
+              <div class="select-wrap"><select id="classification-threshold" aria-label="Порог классификации"></select></div>
+            </div>
+          </div>
+          <p id="forecast-configuration" class="forecast-configuration" hidden></p>
+          <p id="forecast-message" class="message" role="status">Ожидаем кривую блеска.</p>
+          <div id="forecast-result" aria-live="polite" hidden>
+            <span id="class-tag" class="class-tag"></span>
+            <p id="prediction" class="prediction"></p>
+            <div class="score-header">
+              <label for="score-meter">Оценка класса 2</label>
+              <strong id="score"></strong>
+            </div>
+            <meter id="score-meter" min="0" max="1" value="0"></meter>
+            <p id="threshold" class="threshold"></p>
+          </div>
+          <button id="retry" class="secondary" type="button" hidden>Повторить прогноз</button>
+        </section>
+      </div>
+
+      <section id="comparison-panel" class="panel comparison-panel" aria-labelledby="comparison-title" hidden>
+        <div class="comparison-heading">
+          <h2 id="comparison-title">Прогнозы для текущей кривой</h2>
+          <span id="comparison-threshold" class="comparison-threshold"></span>
+        </div>
+        <p id="comparison-message" class="message" role="status"></p>
+        <div id="comparison-table-wrap" class="comparison-table-wrap" hidden>
+          <table class="comparison-table" aria-labelledby="comparison-title">
+            <thead><tr><th scope="col">Конфигурация</th><th scope="col">Оценка</th><th scope="col">Класс</th></tr></thead>
+            <tbody id="comparison-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section id="validation-view" role="tabpanel" aria-labelledby="validation-tab" hidden>
+      <section class="panel validation-panel" id="validation-panel" aria-labelledby="validation-title">
+        <h2 id="validation-title">Качество на валидации</h2>
+        <p class="message" id="validation-status" role="status">Загружаем метрики…</p>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
